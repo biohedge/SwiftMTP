@@ -1,6 +1,18 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "mtp.releaseCamera" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Free MTP devices from the camera service" } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Освобождать MTP от службы камер" } }
+      }
+    },
+    "mtp.releaseCamera.details" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "If ptpcamerad holds an MTP interface, SwiftMTP may force it to quit and interrupt photo imports. macOS restarts it on demand." } },
+        "ru" : { "stringUnit" : { "state" : "translated", "value" : "Если ptpcamerad заняла интерфейс MTP, SwiftMTP может принудительно завершить службу и прервать импорт фото. macOS снова запустит её по запросу." } }
+      }
+    },
     "/path/to/folder" : {
       "extractionState" : "manual",
       "localizations" : {

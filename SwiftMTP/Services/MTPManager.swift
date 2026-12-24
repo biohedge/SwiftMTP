@@ -322,9 +322,11 @@ final class MTPManager: ObservableObject {
         }
         lastDirectoryJson = jsonString
         directoryWarning = partial ? (message.isEmpty ? kind : message) : nil
+        let isSwitchMTP = deviceId.hasPrefix("1406|8221|")
         files = decoded.map { fi in
             MTPFile(id: String(fi.objectId), name: fi.name, size: fi.size, sizeKnown: fi.sizeKnown ?? true,
-                    dateModified: MTPFile.parseModificationDate(fi.dateAdded) ?? Date(), isDirectory: fi.isFolder,
+                    dateModified: MTPFile.parseModificationDate(fi.dateAdded) ?? Date(),
+                    isSwitchMTP: isSwitchMTP, isDirectory: fi.isFolder,
                     path: fi.path, extension_: fi.extension_)
         }
     }

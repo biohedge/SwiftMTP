@@ -116,7 +116,11 @@ struct SwiftMTPApp: App {
         //.defaultSize(width: 900, height: 600)
         
         Settings {
+            #if LOCAL_BUILD
+            SettingsView(onCameraServiceEnabled: coordinator.fetchAvailableDevices)
+            #else
             SettingsView()
+            #endif
         }
         .handlesExternalEvents(matching: [])
     }

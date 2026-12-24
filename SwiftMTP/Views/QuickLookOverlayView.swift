@@ -68,7 +68,7 @@ struct QuickLookOverlayView: View {
                     let df = DateFormatter()
                     let _ = df.dateStyle = .medium
                     let _ = df.timeStyle = .short
-                    Text(df.string(from: file.dateModified))
+                    Text(file.displayModificationDate(using: df))
                     
                     if case .prompt = state {
                         if !file.isDirectory {

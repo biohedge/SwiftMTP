@@ -6,6 +6,7 @@ struct MTPFile: Identifiable, Hashable, Sendable {
     let size: Int64
     var sizeKnown = true
     let dateModified: Date
+    var isSwitchMTP = false
     let isDirectory: Bool
     let path: String
     let extension_: String
@@ -20,6 +21,14 @@ struct MTPFile: Identifiable, Hashable, Sendable {
         }
         formatter.formatOptions = [.withInternetDateTime]
         return formatter.date(from: value)
+    }
+
+    func displayModificationDate(using formatter: DateFormatter) -> String {
+        // DBI передаёт начало эпохи Unix без часового пояса.
+        if isSwitchMTP && abs(dateModified.timeIntervalSince1970) < 86_400 {
+            return "—"
+        }
+        return formatter.string(from: dateModified)
     }
 
     var displaySize: String {

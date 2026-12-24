@@ -1,6 +1,10 @@
 import SwiftUI
 
 struct SettingsView: View {
+    #if LOCAL_BUILD
+    var onCameraServiceEnabled: () -> Void = {}
+    @AppStorage("releaseMTPFromCameraService") private var releaseMTP = false
+    #endif
     @AppStorage("fileListFontSize") private var fileListFontSize: Int = 12
     @AppStorage("doubleClickToOpenFile") private var doubleClickToOpenFile: Bool = true
     @AppStorage("fileIconSize") private var fileIconSizeRaw: String = FileIconSize.medium.rawValue
@@ -23,7 +27,11 @@ struct SettingsView: View {
     private var currentHeight: CGFloat {
         switch selectedTab {
         case 0:
+            #if LOCAL_BUILD
+            return 310
+            #else
             return 220
+            #endif
         case 1:
             if aiMode == "api" {
                 return aiEnableAdvanced ? 370 : 260
@@ -63,6 +71,18 @@ struct SettingsView: View {
                         Toggle(String(localized: "Double-click to open files", comment: "Setting to open files on double click"), isOn: $doubleClickToOpenFile)
                             .help(String(localized: "When enabled, double-clicking a file exports it to a local cache (if not already cached) and opens it with the default application.", comment: "Tooltip for double-click to open file setting"))
                     }
+
+                    #if LOCAL_BUILD
+                    VStack(alignment: .leading, spacing: 6) {
+                        Toggle("mtp.releaseCamera", isOn: $releaseMTP)
+                            .onChange(of: releaseMTP) { enabled in
+                                if enabled { onCameraServiceEnabled() }
+                            }
+                        Text("mtp.releaseCamera.details")
+                            .font(.caption)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    #endif
                 }
             }
             .padding(20)

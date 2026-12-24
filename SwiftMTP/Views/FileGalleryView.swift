@@ -18,6 +18,7 @@ struct FileGalleryView: View {
     @ObservedObject var manager: MTPManager
     @Binding var selection: Set<MTPFile.ID>
     var onDoubleClick: (MTPFile) -> Void
+    var onDeleteSelected: ([MTPFile]) -> Void
     var onAddToFavorites: ((MTPFile) -> Void)?
     var isPathFavorited: ((String) -> Bool)?
 
@@ -146,9 +147,7 @@ struct FileGalleryView: View {
                     onExportSelected: { selectedFiles in
                         alertState.handleExportRequest(selectedFiles, manager: manager)
                     },
-                    onDeleteSelected: { _ in
-                        NotificationCenter.default.post(name: NSNotification.Name("SwiftMTPDeleteAction"), object: nil)
-                    },
+                    onDeleteSelected: onDeleteSelected,
                     onDropExternalFiles: { droppedURLs in
                         alertState.handleImportRequest(droppedURLs, manager: manager)
                     },
@@ -267,7 +266,7 @@ struct FileGalleryView: View {
                     let df = DateFormatter()
                     df.dateStyle = .medium
                     df.timeStyle = .short
-                    return df.string(from: file.dateModified)
+                    return file.displayModificationDate(using: df)
                 }())
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)

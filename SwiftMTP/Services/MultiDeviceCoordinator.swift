@@ -304,6 +304,18 @@ final class MultiDeviceCoordinator: ObservableObject {
         scanInFlight = true
         scanSnapshot = connectedManagers.mapValues { (ObjectIdentifier($0), $0.connectionRevision) }
         DispatchQueue.global(qos: .userInitiated).async {
+            #if LOCAL_BUILD
+            if UserDefaults.standard.bool(forKey: "releaseMTPFromCameraService"),
+               let script = Bundle.main.url(forResource: "ReleaseMTP", withExtension: "sh") {
+                let task = Process()
+                task.executableURL = script
+                do {
+                    try task.run()
+                    task.waitUntilExit()
+                    if task.terminationStatus != 0 { NSLog("ReleaseMTP.sh: %d", task.terminationStatus) }
+                } catch { NSLog("ReleaseMTP.sh: %@", error.localizedDescription) }
+            }
+            #endif
             GomtpFetchAvailableDevices(Self.deviceListDone)
         }
     }

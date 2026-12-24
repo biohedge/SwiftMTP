@@ -11,7 +11,14 @@ struct MainView: View {
     @State private var isShowingRenameDialog = false
     @State private var newFolderName = ""
     @State private var newFileName = ""
-    @State private var isShowingDeleteConfirmation = false
+    private struct DeleteRequest {
+        let files: [MTPFile]
+        let manager: MTPManager
+        let revision: Int
+        let storageID: String
+        let path: String
+    }
+    @State private var pendingDelete: DeleteRequest?
     @State private var isShowingDeviceInfo = false
     @State private var searchQuery: String = ""
     @State private var unfilteredFiles: [MTPFile]? = nil
@@ -71,18 +78,12 @@ struct MainView: View {
     }
 
     var deleteDialogTitle: String {
-        if selectedFiles.count == 1, let first = selectedFiles.first {
+        guard let files = pendingDelete?.files else { return "" }
+        if files.count == 1, let first = files.first {
             let template = String(localized: "Delete \"%@\"?")
             return String(format: template, first.name)
         }
-        let count = selectedFiles.count
-        if count == 1 {
-            let template = String(localized: "Delete %d item?")
-            return String(format: template, count)
-        } else {
-            let template = String(localized: "Delete %d items?")
-            return String(format: template, count)
-        }
+        return String(format: String(localized: "Delete %d items?"), files.count)
     }
 
     private var shareManager: MTPManager {
@@ -171,7 +172,7 @@ struct MainView: View {
             .focusedValue(\.showNewFolderAction, { isShowingNewFolderDialog = true })
             .focusedValue(\.showRenameAction, showRenameDialog)
             .focusedValue(
-                \.showDeleteConfirmationAction, { isShowingDeleteConfirmation = true }
+                \.showDeleteConfirmationAction, { requestDelete(selectedFiles) }
             )
             .focusedValue(\.connectDeviceAction, openNextDeviceSession)
             .focusedValue(\.disconnectDeviceAction, disconnectCurrentDevice)
@@ -239,12 +240,14 @@ struct MainView: View {
                 }
             }
             .confirmationDialog(
-                deleteDialogTitle, isPresented: $isShowingDeleteConfirmation,
-                titleVisibility: .visible
-            ) {
-                Button("Delete", role: .destructive, action: deleteSelectedFiles)
+                deleteDialogTitle, isPresented: Binding(
+                    get: { pendingDelete != nil },
+                    set: { if !$0 { pendingDelete = nil } }
+                ), titleVisibility: .visible, presenting: pendingDelete
+            ) { request in
+                Button("Delete", role: .destructive) { confirmDelete(request) }
                 Button("Cancel", role: .cancel) {}
-            } message: {
+            } message: { _ in
                 Text("This action cannot be undone.")
             }
             .alert(String(localized: "Operation failed"), isPresented: Binding(
@@ -507,8 +510,17 @@ struct MainView: View {
         pendingExportDestinationURL = nil
     }
 
-    private func deleteSelectedFiles() {
-        manager.deleteFiles(selectedFiles)
+    private func requestDelete(_ files: [MTPFile]) {
+        guard !files.isEmpty, manager.canModifyDirectory, let storage = manager.selectedStorage else { return }
+        pendingDelete = DeleteRequest(files: files, manager: manager, revision: manager.connectionRevision,
+                                      storageID: storage.id, path: manager.currentPath)
+    }
+
+    private func confirmDelete(_ request: DeleteRequest) {
+        guard manager === request.manager, manager.connectionRevision == request.revision,
+              manager.selectedStorage?.id == request.storageID, manager.canWrite(to: request.path),
+              Set(request.files).isSubset(of: manager.files) else { return }
+        manager.deleteFiles(request.files)
         selection = []
     }
 
@@ -674,6 +686,7 @@ struct MainView: View {
                 onDoubleClick: { file in
                     if file.isDirectory { manager.navigate(to: file) }
                 },
+                onDeleteSelected: requestDelete,
                 onAddToFavorites: { file in
                     let fullPath = file.path
                     favoritesManager.addFavorite(name: file.name, path: fullPath)
@@ -690,6 +703,7 @@ struct MainView: View {
                 onDoubleClick: { file in
                     if file.isDirectory { manager.navigate(to: file) }
                 },
+                onDeleteSelected: requestDelete,
                 onAddToFavorites: { file in
                     let fullPath = file.path
                     favoritesManager.addFavorite(name: file.name, path: fullPath)
@@ -706,6 +720,7 @@ struct MainView: View {
                 onDoubleClick: { file in
                     if file.isDirectory { manager.navigate(to: file) }
                 },
+                onDeleteSelected: requestDelete,
                 onAddToFavorites: { file in
                     let fullPath = file.path
                     favoritesManager.addFavorite(name: file.name, path: fullPath)
@@ -956,7 +971,7 @@ struct MainView: View {
 
             // Delete
             Button {
-                isShowingDeleteConfirmation = true
+                requestDelete(selectedFiles)
             } label: {
                 Label("Delete", systemImage: "trash")
             }

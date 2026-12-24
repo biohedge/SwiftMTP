@@ -7,6 +7,7 @@ struct FileListView: View {
     @ObservedObject var manager: MTPManager
     @Binding var selection: Set<MTPFile.ID>
     var onDoubleClick: (MTPFile) -> Void
+    var onDeleteSelected: ([MTPFile]) -> Void
     var onAddToFavorites: ((MTPFile) -> Void)?
     var isPathFavorited: ((String) -> Bool)?
 
@@ -60,9 +61,7 @@ struct FileListView: View {
                 onExportSelected: { selectedFiles in
                     alertState.handleExportRequest(selectedFiles, manager: manager)
                 },
-                onDeleteSelected: { _ in
-                    NotificationCenter.default.post(name: NSNotification.Name("SwiftMTPDeleteAction"), object: nil)
-                },
+                onDeleteSelected: onDeleteSelected,
                 onDropExternalFiles: { droppedURLs in
                     alertState.handleImportRequest(droppedURLs, manager: manager)
                 },
@@ -315,7 +314,7 @@ private struct FileListTableRepresentable: NSViewRepresentable {
             case .dateModified:
                 return makeTextCell(
                     identifier: "DateCell",
-                    text: dateFormatter.string(from: file.dateModified),
+                    text: file.displayModificationDate(using: dateFormatter),
                     alignment: .left,
                     font: .systemFont(ofSize: CGFloat(parent.fontSize - 1)),
                     tableView: tableView
