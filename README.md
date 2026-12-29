@@ -28,14 +28,21 @@ Inspired by [OpenMTP](https://github.com/ganeshrvel/openmtp/), SwiftMTP uses the
 
 ## News
 
-<details open>
+<details>
 
 <summary>
   
 ### Upcoming
 </summary>
 
-#### Live Activity
+</details>
+
+<details open>
+
+<summary>
+  
+### Live Activity
+</summary>
 
 Introducing Live Activity. On **macOS 27.3** or later, you can check the transfer progress on the menu bar in real-time. On the new **MacBook Pro with PROLED XDR Display** model, this activity will be presented in the form of Dynamic Island.
 
@@ -106,9 +113,11 @@ SwiftMTP/
 │   ├── Views/                # SwiftUI UI Layer
 │   ├── Models/               # Data models
 │   └── Services/             # Connection & Transfer logic
-├──GomtpShim/                # C shim bridging Swift and the MTP kernel
-├──lib/                      # Runtime dependencies (gomtp.dylib, libusb.dylib)
-└──swiftmtp-cli/             # cli files
+├──GomtpShim/                 # C shim bridging Swift and the MTP kernel
+├──lib/                       # Runtime dependencies (gomtp.dylib, libusb.dylib)
+├──SendToSwiftMTPExtension/   # Share Extension
+├──TransferLiveActivity/      # Live Activity
+└──swiftmtp-cli/              # cli files
 ```
 
 ---

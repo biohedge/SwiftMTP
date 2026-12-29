@@ -29,6 +29,7 @@ plutil -replace CFBundleVersion -string 1 "$plist"
 # Не перехватываем ссылки и меню служб установленного приложения.
 plutil -remove CFBundleURLTypes "$plist"
 plutil -remove NSServices "$plist"
+plutil -remove NSSupportsLiveActivities "$plist"
 python3 - "$resources" <<'PY'
 import json, pathlib, plistlib, sys
 tables = {}

@@ -7,6 +7,7 @@ struct SettingsView: View {
     #endif
     @AppStorage("fileListFontSize") private var fileListFontSize: Int = 12
     @AppStorage("doubleClickToOpenFile") private var doubleClickToOpenFile: Bool = true
+    @AppStorage("confirmDragImport") private var confirmDragImport: Bool = true
     @AppStorage("fileIconSize") private var fileIconSizeRaw: String = FileIconSize.medium.rawValue
     @AppStorage("aiMode") private var aiMode: String = "none"
     @AppStorage("aiApiUrl") private var aiApiUrl: String = ""
@@ -28,9 +29,9 @@ struct SettingsView: View {
         switch selectedTab {
         case 0:
             #if LOCAL_BUILD
-            return 310
+            return 340
             #else
-            return 220
+            return 250
             #endif
         case 1:
             if aiMode == "api" {
@@ -70,6 +71,13 @@ struct SettingsView: View {
                         Text(String(localized: "List Action"))
                         Toggle(String(localized: "Double-click to open files", comment: "Setting to open files on double click"), isOn: $doubleClickToOpenFile)
                             .help(String(localized: "When enabled, double-clicking a file exports it to a local cache (if not already cached) and opens it with the default application.", comment: "Tooltip for double-click to open file setting"))
+                    }
+
+                    HStack {
+                        Text(String(localized: "Drag & Drop", comment: "Label for drag-and-drop import setting"))
+                        Toggle(String(localized: "Confirm before importing", comment: "Setting to show confirmation dialog before drag-and-drop import"), isOn: $confirmDragImport)
+                            .toggleStyle(.checkbox)
+                            .help(String(localized: "When enabled, a confirmation dialog is shown before importing dropped or pasted files. Disable to start importing immediately.", comment: "Tooltip for drag-and-drop import confirmation setting"))
                     }
 
                     #if LOCAL_BUILD
